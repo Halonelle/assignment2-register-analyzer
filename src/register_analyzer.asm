@@ -7,6 +7,8 @@ section .data
     byte_data   db 0x3A
     word_data   dw 0x1234
 
+    numbers     dq 10, 20, 30, 40, 50
+
     s_t1        db "Task 1  RAX RBX RCX AL DX: ", 0
     s_hdr       db "        [64 | 32 | 16 | H8 | L8]", 0
     s_rax       db "RAX     ", 0
@@ -15,6 +17,8 @@ section .data
     s_rdx       db "RDX     ", 0
     s_spec      db "RSP before/after push, RIP step (bytes): ", 0
     s_seg       db "CS DS SS ES: ", 0
+    s_imm       db "Reg/imm RAX RCX RDX: ", 0
+    s_mem       db "Memory  direct indirect based [1] [2] [4]: ", 0
 
 section .bss
     snap_q      resq 1
@@ -31,6 +35,13 @@ section .bss
     seg_ds      resw 1
     seg_ss      resw 1
     seg_es      resw 1
+
+    res_direct   resq 1
+    res_indirect resq 1
+    res_based    resq 1
+    res_elem1    resq 1
+    res_elem2    resq 1
+    res_elem4    resq 1
 
 section .text
 global main
@@ -108,6 +119,53 @@ main:
     PRINT_HEX 2, [seg_ss]
     PRINT_CHAR ' '
     PRINT_HEX 2, [seg_es]
+    NEWLINE
+
+    ; Part 2: Addressing Modes 
+    mov rbx, [value_b]
+    mov rax, rbx
+    mov rcx, 100
+    mov rdx, 0x1234
+    PRINT_STRING s_imm
+    PRINT_DEC 8, rax
+    PRINT_CHAR ' '
+    PRINT_DEC 8, rcx
+    PRINT_CHAR ' '
+    PRINT_HEX 8, rdx
+    NEWLINE
+
+    mov rax, [numbers]
+    mov [res_direct], rax
+
+    lea rbx, [numbers]
+    mov rax, [rbx]
+    mov [res_indirect], rax
+
+    mov rcx, 2
+    mov rax, [rbx + rcx*8]
+    mov [res_based], rax
+
+    mov rax, [rbx + 8]
+    mov [res_elem1], rax
+    mov rcx, 1
+    mov rax, [rbx + rcx*8 + 8]
+    mov [res_elem2], rax
+    mov rcx, 2
+    mov rax, [rbx + rcx*8 + 16]
+    mov [res_elem4], rax
+
+    PRINT_STRING s_mem
+    PRINT_DEC 8, [res_direct]
+    PRINT_CHAR ' '
+    PRINT_DEC 8, [res_indirect]
+    PRINT_CHAR ' '
+    PRINT_DEC 8, [res_based]
+    PRINT_CHAR ' '
+    PRINT_DEC 8, [res_elem1]
+    PRINT_CHAR ' '
+    PRINT_DEC 8, [res_elem2]
+    PRINT_CHAR ' '
+    PRINT_DEC 8, [res_elem4]
     NEWLINE
 
     pop rbx
