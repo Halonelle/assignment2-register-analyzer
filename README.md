@@ -167,6 +167,7 @@ NOT flips every bit of one operand: 00111100 becomes 11000011, which is 0xC3.
 NOT does not change any flags. Intel defines it as a plain bit flip with no flag effects, while AND, OR and XOR update ZF and SF and clear CF and OF. The program checks this: it saves RFLAGS right before and right after `not al` and compares them. The output is `NOT changed RFLAGS (1 = yes): 0`, so the flags stayed the same.
 
 ![RAX after NOT, AL = 0xC3](docs/screenshots/10_bitwise.png)
+![AND, OR, XOR and NOT results in memory](docs/screenshots/11_bitwise_memory.png)
 
 ## F. Instructions to compile and run
 
