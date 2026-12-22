@@ -19,6 +19,10 @@ section .data
     s_seg       db "CS DS SS ES: ", 0
     s_imm       db "Reg/imm RAX RCX RDX: ", 0
     s_mem       db "Memory  direct indirect based [1] [2] [4]: ", 0
+    s_flg_hdr   db "Flags           result  ZF CF SF OF", 0
+    s_flg_zf    db "25 - 25 (64)    ", 0
+    s_flg_cf    db "3 - 5   (16)    ", 0
+    s_flg_of    db "127 + 1 (8)     ", 0
 
 section .bss
     snap_q      resq 1
@@ -42,6 +46,13 @@ section .bss
     res_elem1    resq 1
     res_elem2    resq 1
     res_elem4    resq 1
+
+    res_zf      resq 1
+    res_cf      resw 1
+    res_of      resb 1
+    flags_zf    resq 1
+    flags_cf    resq 1
+    flags_of    resq 1
 
 section .text
 global main
@@ -168,6 +179,43 @@ main:
     PRINT_DEC 8, [res_elem4]
     NEWLINE
 
+    ; Part 3: Processor Flags 
+    mov rax, 25
+    sub rax, 25
+    pushfq
+    pop qword [flags_zf]
+    mov [res_zf], rax
+
+    mov ax, 3
+    sub ax, 5
+    pushfq
+    pop qword [flags_cf]
+    mov [res_cf], ax
+
+    mov al, 127
+    add al, 1
+    pushfq
+    pop qword [flags_of]
+    mov [res_of], al
+
+    PRINT_STRING s_flg_hdr
+    NEWLINE
+    PRINT_STRING s_flg_zf
+    PRINT_HEX 8, [res_zf]
+    PRINT_CHAR 9
+    mov rcx, [flags_zf]
+    call print_flags
+    PRINT_STRING s_flg_cf
+    PRINT_HEX 2, [res_cf]
+    PRINT_CHAR 9
+    mov rcx, [flags_cf]
+    call print_flags
+    PRINT_STRING s_flg_of
+    PRINT_HEX 1, [res_of]
+    PRINT_CHAR 9
+    mov rcx, [flags_of]
+    call print_flags
+
     pop rbx
     xor rax, rax
     ret
@@ -182,6 +230,25 @@ print_snap:
     PRINT_HEX 1, [snap_h]
     PRINT_CHAR ' '
     PRINT_HEX 1, [snap_l]
+    NEWLINE
+    ret
+
+print_flags:
+    bt rcx, 6
+    setc dl
+    PRINT_DEC 1, dl
+    PRINT_CHAR ' '
+    bt rcx, 0
+    setc dl
+    PRINT_DEC 1, dl
+    PRINT_CHAR ' '
+    bt rcx, 7
+    setc dl
+    PRINT_DEC 1, dl
+    PRINT_CHAR ' '
+    bt rcx, 11
+    setc dl
+    PRINT_DEC 1, dl
     NEWLINE
     ret
 
