@@ -9,6 +9,9 @@ section .data
 
     numbers     dq 10, 20, 30, 40, 50
 
+    bit_a       db 0x3C
+    bit_b       db 0x0F
+
     s_t1        db "Task 1  RAX RBX RCX AL DX: ", 0
     s_hdr       db "        [64 | 32 | 16 | H8 | L8]", 0
     s_rax       db "RAX     ", 0
@@ -23,6 +26,12 @@ section .data
     s_flg_zf    db "25 - 25 (64)    ", 0
     s_flg_cf    db "3 - 5   (16)    ", 0
     s_flg_of    db "127 + 1 (8)     ", 0
+    s_and       db "AND 0x3C,0x0F = ", 0
+    s_or        db "OR  0x3C,0x0F = ", 0
+    s_xor       db "XOR 0x3C,0x0F = ", 0
+    s_not       db "NOT 0x3C      = ", 0
+    s_not_flg   db "NOT changed RFLAGS (1 = yes): ", 0
+    s_eq        db " = ", 0
 
 section .bss
     snap_q      resq 1
@@ -53,6 +62,13 @@ section .bss
     flags_zf    resq 1
     flags_cf    resq 1
     flags_of    resq 1
+
+    and_result  resb 1
+    or_result   resb 1
+    xor_result  resb 1
+    not_result  resb 1
+    flags_before_not resq 1
+    flags_after_not  resq 1
 
 section .text
 global main
@@ -216,6 +232,59 @@ main:
     mov rcx, [flags_of]
     call print_flags
 
+    ; Part 4: Bitwise Operations 
+    mov al, [bit_a]
+    and al, [bit_b]
+    mov [and_result], al
+
+    mov al, [bit_a]
+    or al, [bit_b]
+    mov [or_result], al
+
+    mov al, [bit_a]
+    xor al, [bit_b]
+    mov [xor_result], al
+
+    mov al, [bit_a]
+    pushfq
+    pop qword [flags_before_not]
+    not al
+    pushfq
+    pop qword [flags_after_not]
+    mov [not_result], al
+
+    PRINT_STRING s_and
+    PRINT_HEX 1, [and_result]
+    PRINT_STRING s_eq
+    mov al, [and_result]
+    call print_bin8
+    NEWLINE
+    PRINT_STRING s_or
+    PRINT_HEX 1, [or_result]
+    PRINT_STRING s_eq
+    mov al, [or_result]
+    call print_bin8
+    NEWLINE
+    PRINT_STRING s_xor
+    PRINT_HEX 1, [xor_result]
+    PRINT_STRING s_eq
+    mov al, [xor_result]
+    call print_bin8
+    NEWLINE
+    PRINT_STRING s_not
+    PRINT_HEX 1, [not_result]
+    PRINT_STRING s_eq
+    mov al, [not_result]
+    call print_bin8
+    NEWLINE
+
+    mov rax, [flags_before_not]
+    cmp rax, [flags_after_not]
+    setne al
+    PRINT_STRING s_not_flg
+    PRINT_DEC 1, al
+    NEWLINE
+
     pop rbx
     xor rax, rax
     ret
@@ -250,6 +319,18 @@ print_flags:
     setc dl
     PRINT_DEC 1, dl
     NEWLINE
+    ret
+
+print_bin8:
+    mov cl, al
+    mov r8, 8
+.next_bit:
+    shl cl, 1
+    setc dl
+    add dl, '0'
+    PRINT_CHAR dl
+    dec r8
+    jnz .next_bit
     ret
 
 show_rax:
